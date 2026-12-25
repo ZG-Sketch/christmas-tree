@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="aurora">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#040814" />
+  <meta name="description" content="一封来自北纬极光下的冬夜来信 · 启封火漆，点亮粒子圣诞树，写下属于你的圣诞星愿。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="A Christmas Wish · 冬夜来信" />
+  <meta property="og:description" content="今夜星河很近，初雪刚好落下来。轻触火漆启封，点亮你的粒子圣诞树。" />
+  <title>Merry Christmas · 冬夜来信</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23091228' stroke='%23f5d992' stroke-width='2.5'/%3E%3Cpath d='M32 10l4.5 17.5L54 32l-17.5 4.5L32 54l-4.5-17.5L10 32l17.5-4.5L32 10z' fill='%23fae3a6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 粒子 + 极光 + 远山雪境 的 WebGL 画布 -->
+  <canvas id="scene"></canvas>
+
+  <!-- 圣诞老人雪橇、流星、飘落礼盒、许愿星光互动层 -->
+  <canvas id="fx"></canvas>
+
+  <!-- 点击许愿星后的浮层气泡 -->
+  <div id="wishTooltip" class="wish-tooltip" aria-hidden="true">
+    <div class="wish-tip-star" data-icon="northStar"></div>
+    <p class="wish-tip-text" id="wishTipText"></p>
+    <span class="wish-tip-author" id="wishTipAuthor"></span>
+  </div>
+
+  <!-- 顶部轻提示 Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 开场：高定午夜星辰信封 · 暗金火漆三段式 3D 启封仪式 -->
+  <div id="intro">
+    <!-- 画廊级四角取景框与北纬星历 -->
+    <div class="intro-frame" aria-hidden="true">
+      <span class="frame-corner tl"></span>
+      <span class="frame-corner tr"></span>
+      <span class="frame-corner bl"></span>
+      <span class="frame-corner br"></span>
+      <div class="frame-meta tl">NORTHERN LIGHTS · 68°N</div>
+      <div class="frame-meta tr">WINTER SOLSTICE · DEC 25</div>
+      <div class="frame-meta bl">EDITION · NO.25</div>
+      <div class="frame-meta br">STARLIGHT EDITION</div>
+    </div>
+
+    <div class="intro-inner">
+      <div class="intro-for" id="introFor">A WINTER LETTER · NO.25</div>
+
+      <!-- 3D 立体高定信封 -->
+      <div class="envelope-stage" id="envelopeStage">
+        <div class="envelope" id="envelope">
+          <div class="env-glow" aria-hidden="true"></div>
+          <div class="env-back"></div>
+
+          <!-- 藏在信封内的烫金邀请信笺（启封时向上抽出） -->
+          <div class="env-letter" aria-hidden="true">
+            <div class="letter-inner">
+              <div class="letter-top-star" data-icon="northStar"></div>
+              <div class="letter-eyebrow" id="letterEyebrow">WINTER INVITATION</div>
+              <div class="letter-script">Merry Christmas</div>
+              <div class="letter-rule"></div>
+              <div class="letter-note">今夜星河很近，初雪刚好落下来</div>
+            </div>
+          </div>
+
+          <!-- 信封前口袋折翼（SVG 精绘折痕与鎏金细边） -->
+          <div class="env-pocket" aria-hidden="true">
+            <svg viewBox="0 0 420 256" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="envLeft" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#14213e"/>
+                  <stop offset="100%" stop-color="#0b1328"/>
+                </linearGradient>
+                <linearGradient id="envRight" x1="1" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#121e39"/>
+                  <stop offset="100%" stop-color="#091022"/>
+                </linearGradient>
+                <linearGradient id="envBottom" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0%" stop-color="#172748"/>
+                  <stop offset="100%" stop-color="#0a1226"/>
+                </linearGradient>
+                <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f3d58c" stop-opacity="0.18"/>
+                  <stop offset="50%" stop-color="#fae4a8" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#f3d58c" stop-opacity="0.18"/>
+                </linearGradient>
+              </defs>
+              <!-- 左右折翼 -->
+              <polygon points="0,0 210,136 0,256" fill="url(#envLeft)"/>
+              <polygon points="420,0 210,136 420,256" fill="url(#envRight)"/>
+              <!-- 下折翼 -->
+              <path d="M0,256 L194,126 Q210,115 226,126 L420,256 Z" fill="url(#envBottom)"/>
+              <!-- 细腻鎏金折线 -->
+              <path d="M0,256 L194,126 Q210,115 226,126 L420,256" fill="none" stroke="url(#goldLine)" stroke-width="1.15"/>
+              <line x1="0" y1="0" x2="196" y2="127" stroke="#f5da98" stroke-opacity="0.22" stroke-width="0.9"/>
+              <line x1="420" y1="0" x2="224" y2="127" stroke="#f5da98" stroke-opacity="0.22" stroke-width="0.9"/>
+              <!-- 内框纤细金线与底部星纹 -->
+              <rect x="10" y="10" width="400" height="236" rx="8" fill="none" stroke="#f5da98" stroke-opacity="0.24" stroke-width="0.85"/>
+              <path d="M186,232 L203,232 M217,232 L234,232" stroke="#f5da98" stroke-opacity="0.52" stroke-width="0.9"/>
+              <circle cx="210" cy="232" r="1.8" fill="#fae4a8" fill-opacity="0.78"/>
+            </svg>
+          </div>
+
+          <!-- 3D 三角信封上翻盖（启封时沿顶边真实 3D 掀开） -->
+          <div class="env-flap" aria-hidden="true">
+            <svg viewBox="0 0 420 158" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="flapGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+                  <stop offset="0%" stop-color="#1a2c52"/>
+                  <stop offset="65%" stop-color="#111d38"/>
+                  <stop offset="100%" stop-color="#0b1328"/>
+                </linearGradient>
+                <linearGradient id="flapEdge" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f2d488" stop-opacity="0.22"/>
+                  <stop offset="50%" stop-color="#fff0c4" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#f2d488" stop-opacity="0.22"/>
+                </linearGradient>
+              </defs>
+              <!-- 翻盖投影暗边 -->
+              <path d="M2,0 L418,0 L226,144 Q210,156 194,144 Z" fill="rgba(0,0,0,0.42)" transform="translate(0,4)"/>
+              <!-- 翻盖本体 -->
+              <path d="M0,0 L420,0 L226,140 Q210,152 194,140 Z" fill="url(#flapGrad)"/>
+              <!-- 翻盖暗纹星图装饰线 -->
+              <path d="M98,28 L142,46 L176,34 M322,28 L278,46 L244,34" fill="none" stroke="#f5da98" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="2 3"/>
+              <circle cx="98" cy="28" r="1.3" fill="#fae4a8" fill-opacity="0.45"/>
+              <circle cx="142" cy="46" r="1.6" fill="#fae4a8" fill-opacity="0.55"/>
+              <circle cx="176" cy="34" r="1.1" fill="#fae4a8" fill-opacity="0.4"/>
+              <circle cx="322" cy="28" r="1.3" fill="#fae4a8" fill-opacity="0.45"/>
+              <circle cx="278" cy="46" r="1.6" fill="#fae4a8" fill-opacity="0.55"/>
+              <circle cx="244" cy="34" r="1.1" fill="#fae4a8" fill-opacity="0.4"/>
+              <!-- 内侧平行细金镶边 -->
+              <path d="M18,8 L402,8 L223,131 Q210,140 197,131 Z" fill="none" stroke="#f5da98" stroke-opacity="0.32" stroke-width="0.85"/>
+              <!-- 翻盖外沿烫金线 -->
+              <path d="M0,0 L194,140 Q210,152 226,140 L420,0" fill="none" stroke="url(#flapEdge)" stroke-width="1.35"/>
+            </svg>
+          </div>
+
+          <!-- 丝缎鼠标跟随高光 -->
+          <div class="env-sheen" aria-hidden="true"></div>
+
+          <!-- 封在翻盖尖端的立体暗金火漆印章 -->
+          <div class="wax-seal-wrap" id="waxSealWrap">
+            <div class="seal-halo"></div>
+            <div class="seal-ring"></div>
+            <div class="wax-seal">
+              <div class="seal-crest" data-icon="waxSeal"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-title">A Christmas Wish</div>
+      <div class="intro-sub">Winter Night · Aurora &amp; Starlight</div>
+      <div class="intro-tip" id="introTip">轻触火漆启封 · 点亮圣诞树</div>
+    </div>
+  </div>
+
+  <!-- 祝福文字（支持 URL 参数与在线定制） -->
+  <div id="greeting">
+    <div class="to" id="toLine"></div>
+    <h1 class="en" id="enTitle">Merry Christmas</h1>
+    <div class="divider"><span></span><i data-icon="northStar"></i><span></span></div>
+    <div class="cn" id="cnLines">
+      <p>今夜星河很近，初雪刚好落下来</p>
+      <p>圣诞快乐，余冬安暖</p>
+    </div>
+    <div class="sign" id="signLine">SILENT NIGHT · STARLIGHT</div>
+  </div>
+
+  <!-- 拆开礼物后的 3D 磨砂玻璃惊喜卡片 -->
+  <div id="giftModal" class="modal-backdrop" aria-hidden="true">
+    <div class="gift-card glass-card" id="giftCard" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <div class="card-sheen" aria-hidden="true"></div>
+      <div class="card-corner tl"></div>
+      <div class="card-corner tr"></div>
+      <div class="card-corner bl"></div>
+      <div class="card-corner br"></div>
+      <div class="gift-ribbon-top" data-icon="northStar"></div>
+      <div class="gift-tag" id="giftTag">圣诞小确幸</div>
+      <div class="gift-icon" id="giftIcon"></div>
+      <h2 class="gift-title" id="giftTitle">星光来信</h2>
+      <p class="gift-msg" id="giftMsg">愿这个冬天所有美好的约定，都如期而至。</p>
+      <div class="gift-lucky" id="giftLucky">好运签 · 所求皆如愿</div>
+      <button class="gold-btn gift-close" id="giftClose">收下这份祝福</button>
+    </div>
+  </div>
+
+  <!-- 许愿弹窗：挂上树冠 / 放飞天灯 -->
+  <div id="wishModal" class="modal-backdrop" aria-hidden="true">
+    <div class="panel-card glass-card" role="dialog" aria-modal="true" aria-labelledby="wishHeading">
+      <button class="modal-x" id="wishCancel" aria-label="关闭" data-icon="close"></button>
+      <div class="panel-head">
+        <span class="panel-badge" data-icon="wish"></span>
+        <h2 id="wishHeading">写下一枚冬日星愿</h2>
+        <p class="panel-desc">愿望会化作流星飞向圣诞树，点亮属于你的那颗光点</p>
+      </div>
+      <form id="wishForm" class="panel-body">
+        <label class="field">
+          <span>你的愿望</span>
+          <textarea id="wishInput" rows="3" maxlength="54" placeholder="例如：愿明年所行皆坦途，与喜欢的人共看初雪…" required></textarea>
+          <em class="char-count"><b id="wishCount">0</b>/54</em>
+        </label>
+        <label class="field">
+          <span>署名（选填）</span>
+          <input id="wishAuthor" type="text" maxlength="16" placeholder="匿名旅人" />
+        </label>
+        <div class="mode-pills" role="radiogroup" aria-label="星愿去向">
+          <button type="button" class="mode-pill active" data-wish-mode="tree">挂在圣诞树上</button>
+          <button type="button" class="mode-pill" data-wish-mode="lantern">放飞为星愿灯</button>
+        </div>
+        <button type="submit" class="gold-btn full-btn">点亮并送出星愿</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 12 枚冬日好运签收集图鉴 -->
+  <div id="galleryModal" class="modal-backdrop" aria-hidden="true">
+    <div class="panel-card gallery-card glass-card" role="dialog" aria-modal="true" aria-labelledby="galleryHeading">
+      <button class="modal-x" id="galleryClose" aria-label="关闭" data-icon="close"></button>
+      <div class="panel-head">
+        <span class="panel-badge" data-icon="gallery"></span>
+        <h2 id="galleryHeading">冬日好运签图鉴</h2>
+        <p class="panel-desc" id="galleryProgress">已收集 0 / 12 枚 · 轻触天空落下的礼盒即可解锁</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <!-- 专属贺卡定制 & 明信片导出 -->
+  <div id="customModal" class="modal-backdrop" aria-hidden="true">
+    <div class="panel-card custom-card glass-card" role="dialog" aria-modal="true" aria-labelledby="customHeading">
+      <button class="modal-x" id="customClose" aria-label="关闭" data-icon="close"></button>
+      <div class="panel-head">
+        <span class="panel-badge" data-icon="card"></span>
+        <h2 id="customHeading">定制你的专属圣诞贺卡</h2>
+        <p class="panel-desc">修改文案与配色后，可一键生成专属链接或保存高清明信片</p>
+      </div>
+      <div class="panel-body">
+        <div class="field-row">
+          <label class="field">
+            <span>致（收件人）</span>
+            <input id="custTo" type="text" maxlength="20" placeholder="例如：小星 / 亲爱的你" />
+          </label>
+          <label class="field">
+            <span>英文主标题</span>
+            <input id="custEn" type="text" maxlength="28" value="Merry Christmas" />
+          </label>
+        </div>
+        <label class="field">
+          <span>祝福诗句（每行一句，建议 2~4 行）</span>
+          <textarea id="custCn" rows="4" maxlength="120"></textarea>
+        </label>
+        <label class="field">
+          <span>落款</span>
+          <input id="custSign" type="text" maxlength="32" />
+        </label>
+        <div class="field">
+          <span>冬夜配色氛围</span>
+          <div class="theme-swatches" id="custThemes">
+            <button type="button" class="swatch-btn active" data-theme-pick="aurora"><i class="dot dot-aurora"></i>极光冰蓝</button>
+            <button type="button" class="swatch-btn" data-theme-pick="champagne"><i class="dot dot-champagne"></i>香槟鎏金</button>
+            <button type="button" class="swatch-btn" data-theme-pick="classic"><i class="dot dot-classic"></i>雪松红金</button>
+            <button type="button" class="swatch-btn" data-theme-pick="sakura"><i class="dot dot-sakura"></i>初雪樱粉</button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="gold-btn" id="custCopyLink"><span class="btn-ic" data-icon="link"></span>复制专属链接</button>
+          <button type="button" class="ghost-btn" id="custExportImg"><span class="btn-ic" data-icon="download"></span>保存明信片</button>
+        </div>
+        <button type="button" class="text-link" id="custReset">恢复默认祝福文案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信 / 移动端长按保存明信片预览浮层 -->
+  <div id="postcardModal" class="modal-backdrop" aria-hidden="true">
+    <div class="panel-card postcard-card glass-card" role="dialog" aria-modal="true" aria-labelledby="postcardHeading">
+      <button class="modal-x" id="postcardClose" aria-label="关闭" data-icon="close"></button>
+      <div class="panel-head">
+        <h2 id="postcardHeading">你的专属圣诞明信片</h2>
+        <p class="panel-desc">长按下方图片即可保存到手机相册或直接转发给好友</p>
+      </div>
+      <div class="postcard-preview-wrap">
+        <img id="postcardImg" class="postcard-img" alt="圣诞明信片预览" />
+      </div>
+      <div class="postcard-actions">
+        <button type="button" class="gold-btn" id="postcardDownload"><span class="btn-ic" data-icon="download"></span>下载原图</button>
+        <button type="button" class="ghost-btn" id="postcardDone">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 悬浮胶囊玻璃控制栏 -->
+  <div class="dock-wrap" id="dockWrap">
+    <!-- 主题快速切换浮层 -->
+    <div class="theme-popover" id="themePopover" aria-hidden="true">
+      <button type="button" class="theme-dot active" data-theme-pick="aurora" title="极光冰蓝"><i class="dot dot-aurora"></i><span>极光冰蓝</span></button>
+      <button type="button" class="theme-dot" data-theme-pick="champagne" title="香槟鎏金"><i class="dot dot-champagne"></i><span>香槟鎏金</span></button>
+      <button type="button" class="theme-dot" data-theme-pick="classic" title="雪松红金"><i class="dot dot-classic"></i><span>雪松红金</span></button>
+      <button type="button" class="theme-dot" data-theme-pick="sakura" title="初雪樱粉"><i class="dot dot-sakura"></i><span>初雪樱粉</span></button>
+    </div>
+
+    <div class="dock" id="dock" role="toolbar" aria-label="圣诞树互动控制栏">
+      <button id="santaBtn" class="dock-btn" data-tip="摇铃召唤圣诞老人" aria-label="摇铃召唤圣诞老人">
+        <span class="btn-glyph" data-icon="bell"></span>
+      </button>
+      <button id="galleryBtn" class="dock-btn" data-tip="好运签图鉴" aria-label="好运签图鉴">
+        <span class="btn-glyph" data-icon="gallery"></span>
+        <span class="gift-badge" id="giftBadge"></span>
+      </button>
+      <button id="wishBtn" class="dock-btn" data-tip="写下星愿上树" aria-label="写下星愿上树">
+        <span class="btn-glyph" data-icon="wish"></span>
+      </button>
+      <button id="themeBtn" class="dock-btn" data-tip="切换冬夜配色" aria-label="切换冬夜配色">
+        <span class="btn-glyph" data-icon="palette"></span>
+      </button>
+      <button id="morphBtn" class="dock-btn" data-tip="星河散开 / 重聚" aria-label="星河散开或重聚">
+        <span class="btn-glyph" data-icon="scatter"></span>
+      </button>
+      <button id="stormBtn" class="dock-btn" data-tip="摇晃水晶雪球" aria-label="摇晃水晶雪球">
+        <span class="btn-glyph" data-icon="snowstorm"></span>
+      </button>
+      <button id="customBtn" class="dock-btn" data-tip="定制贺卡 / 保存明信片" aria-label="定制贺卡与保存明信片">
+        <span class="btn-glyph" data-icon="card"></span>
+      </button>
+      <div class="dock-sep" aria-hidden="true"></div>
+      <button id="musicBtn" class="dock-btn" data-tip="八音盒开关" aria-label="八音盒开关">
+        <span class="btn-glyph" data-icon="music"></span>
+      </button>
+      <button id="trackBtn" class="dock-btn dock-btn-sm" data-tip="切换下一首圣诞曲" aria-label="切换下一首圣诞曲">
+        <span class="btn-glyph" data-icon="nextTrack"></span>
+      </button>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="music.js"></script>
+  <script src="main.js"></script>
+  <script src="interactive.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
