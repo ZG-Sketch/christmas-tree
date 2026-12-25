@@ -15,4 +15,5 @@
 ## 🚀 在线访问与定制
 
 - **直接打开**：双击 `index.html` 或开启 GitHub Pages 后直接访问。
+- **网址**：https://www.modelscope.cn/studios/dangdan/christmas
 - **指定收件人**：在网址末尾加上 `?to=名字`，即可定制专属抬头（例如 `?to=小雪`）。
